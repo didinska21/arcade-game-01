@@ -1,0 +1,7 @@
+:root { color-scheme: dark; background: #090711; font-family: system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { display: grid; place-items: center; }
+#cabinet { width: min(100vw, 177.77778vh); height: min(100vh, 56.25vw); }
+#game { display: block; width: 100%; height: 100%; outline: none; cursor: crosshair; touch-action: none; }
+.screen-reader { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

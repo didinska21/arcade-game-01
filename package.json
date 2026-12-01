@@ -1,0 +1,10 @@
+{
+  "name": "ember-arcade",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.ts",
+    "test": "node --test tools/rules.test.mjs",
+    "package": "node main.ts"
+  }
+}
