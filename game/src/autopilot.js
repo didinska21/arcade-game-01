@@ -45,7 +45,7 @@ export function createAutopilot() {
     const pressure = world.enemies.filter(enemy => enemy.y > 405).length;
     const bulletsNear = world.hostile.filter(bullet => Math.abs(bullet.x - p.x) < 75 && Math.abs(bullet.y - p.y) < 100).length;
     const bomb = p.bombs > 0 && (pressure >= 5 || (pressure >= 2 && p.lives < 2) || bulletsNear >= 5 || (world.boss && world.boss.hp <= 12));
-    const holdForAction = dramatic && world.wave === 10 && world.waveTime < 4.4;
+    const holdForAction = dramatic && world.wave === 10 && world.waveTime < 5.8;
     return { targetX: clamp(x, PLAYER_ZONE.left, PLAYER_ZONE.right), targetY: y, fire: !holdForAction, bomb: holdForAction ? false : bomb };
   };
 }

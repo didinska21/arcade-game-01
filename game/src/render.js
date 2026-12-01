@@ -172,7 +172,7 @@ function drawEnemy(ctx, enemy, world) {
   ctx.shadowBlur = 0; ctx.restore();
   if (world.training) {
     circle(ctx, enemy.x, enemy.y, r, null, '#7bf5dc95', 1);
-    text(ctx, `${definition.name} ${enemy.hp}HP`, enemy.x, enemy.y - r - 15, 10, '#c9d7df', 'center', 600, true);
+    text(ctx, `${enemy.hp} HP`, enemy.x, enemy.y - r - 15, 10, '#c9d7df', 'center', 600, true);
   }
 }
 
@@ -285,7 +285,18 @@ function drawProjectiles(ctx, world) {
 function drawEffects(ctx, world) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const ring of world.rings) {
-    ctx.globalAlpha = clamp(ring.life / ring.maxLife, 0, 1) * 0.85;
+    const remaining = clamp(ring.life / ring.maxLife, 0, 1);
+    ctx.globalAlpha = remaining * 0.85;
+    if (ring.strength >= 0.6 && ring.strength < 10 && remaining > 0.28) {
+      const flare = ctx.createRadialGradient(ring.x, ring.y, 1, ring.x, ring.y, ring.radius * 1.5);
+      flare.addColorStop(0, '#ffe7ab80'); flare.addColorStop(0.25, ring.color + '60'); flare.addColorStop(1, ring.color + '00');
+      circle(ctx, ring.x, ring.y, ring.radius * 1.5, flare);
+      const spikes = Array.from({ length: 16 }, (_, index) => {
+        const length = ring.radius * (index % 2 ? 0.2 : 0.8) * remaining;
+        return [ring.x + Math.cos(index * Math.PI / 8) * length, ring.y + Math.sin(index * Math.PI / 8) * length];
+      });
+      polygon(ctx, spikes, '#ffdf9b');
+    }
     circle(ctx, ring.x, ring.y, ring.radius, null, ring.color, ring.strength > 4 ? 5 : 2);
     if (ring.life > ring.maxLife * 0.6) circle(ctx, ring.x, ring.y, ring.radius * 0.52, ring.color + '40');
   }
@@ -302,6 +313,9 @@ function drawEffects(ctx, world) {
   if (world.damageCue) {
     const cue = world.damageCue;
     ctx.globalAlpha = Math.min(1, cue.life * 2);
+    if (cue.enemyType) {
+      drawEnemy(ctx, { type: cue.enemyType, x: cue.x, y: Math.min(cue.y, FIELD.ground - cue.radius), radius: cue.radius, flash: 1, age: 0, angle: 0, vx: 0, hp: 0 }, { ...world, training: false });
+    } else circle(ctx, cue.x, cue.y, Math.max(6, cue.radius), '#fff5df', '#ff756c', 3);
     circle(ctx, cue.x, cue.y, cue.radius + 12, '#ff6a6a30', '#fff0d6', 3);
     circle(ctx, cue.x, cue.y, cue.radius + 20, null, '#ff756c', 1);
     line(ctx, cue.x - 8, cue.y - 8, cue.x + 8, cue.y + 8, '#fff1d6', 3);

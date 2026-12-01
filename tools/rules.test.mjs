@@ -122,7 +122,7 @@ test('staged action scenes reproduce the same seeded simulation state', () => {
     assert.deepEqual(inspectWorld(first.world), inspectWorld(second.world));
     if (name === 'cover') {
       assert.equal(first.world.wave, 10);
-      assert(first.world.enemies.length >= 6 && first.world.bullets.length >= 3 && first.world.particles.length >= 12 && first.world.pickups.length >= 1);
+      assert(first.world.enemies.length >= 12 && first.world.bullets.length >= 5 && first.world.particles.length >= 45 && first.world.pickups.length >= 2);
     }
     if (name === 'boss') assert.equal(first.world.boss.name, 'VIOLET ENGINE');
     if (name === 'gameover') assert.equal(first.world.mode, 'gameover');

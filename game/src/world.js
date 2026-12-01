@@ -37,7 +37,7 @@ export function beginWave(world) {
     const definition = BOSSES[recipe.boss];
     const endurance = world.wave > 12 ? 1 + (world.wave - 12) * 0.12 : 1;
     world.boss = {
-      ...definition, index: recipe.boss, x: 520, y: 202, age: 0, radius: definition.radius,
+      ...definition, index: recipe.boss, x: 520, y: 286, age: 0, radius: definition.radius,
       hp: Math.ceil(definition.hp * endurance), maxHp: Math.ceil(definition.hp * endurance),
       flash: 0, fireClock: 1.8, reinforcementClock: 4, phase: 1,
     };
@@ -97,7 +97,7 @@ function registerHit(world, x, y) {
   if (world.streak >= 5) completeTrial(world, 'five');
   if (world.streak >= 10) completeTrial(world, 'ten');
   if (world.streak >= 25) completeTrial(world, 'twentyfive');
-  if (world.training) floatingNumber(world, x, y - 20, '-1', '#7bf5dc');
+  if (world.training) floatingNumber(world, x + 38, y - 33, '-1 HP', '#7bf5dc', true);
 }
 
 function addScore(world, points) {
@@ -142,7 +142,7 @@ export function damagePlayer(world, cause) {
   if (player.invulnerable > 0 || world.mode !== 'play') return false;
   const x = cause.x ?? player.x;
   const y = cause.y ?? player.y;
-  world.damageCue = { x, y, radius: cause.radius ?? 22, label: cause.label || 'DIRECT HIT', life: 1.5 };
+  world.damageCue = { x, y, radius: cause.radius ?? 22, enemyType: cause.type ?? null, label: cause.label || 'DIRECT HIT', life: 1.5 };
   world.shake = 10;
   world.flash = 0.17;
   burst(world, x, y, '#ff665c', 1.8);
@@ -311,7 +311,7 @@ function updateBoss(world, dt) {
   boss.flash = Math.max(0, boss.flash - dt);
   boss.phase = boss.hp < boss.maxHp / 2 ? 2 : 1;
   boss.x = 520 + Math.sin(boss.age * (0.65 + boss.index * 0.17)) * (210 + boss.index * 25);
-  boss.y = 207 + Math.sin(boss.age * 1.3) * 22;
+  boss.y = 286 + Math.sin(boss.age * 1.3) * 15;
   boss.fireClock -= dt;
   if (boss.fireClock <= 0) {
     const slow = world.training ? 0.65 : 1;

@@ -24,8 +24,8 @@ export function stageScreenshot(name, seed = 1741) {
       if (density > chosenDensity) { chosenDensity = density; chosen = structuredCloneForScene(world); }
     }
     if (name === 'boss' && world.wave > 8 && chosen) return finishScene(chosen, name, frame);
-    if (name === 'cover' && world.wave === 10 && world.waveTime > 5 && world.enemies.length >= 6 && world.bullets.length >= 3 && world.pickups.length >= 1 && world.particles.length >= 12) {
-      const density = world.enemies.length * 7 + world.hostile.length * 1.2 + world.bullets.length + world.pickups.length * 6 + Math.min(150, world.particles.length) * 0.2;
+    if (name === 'cover' && world.wave === 10 && world.waveTime > 5.8 && world.enemies.length >= 12 && world.bullets.length >= 5 && world.pickups.length >= 2 && world.particles.length >= 45) {
+      const density = world.enemies.length * 6 + world.hostile.length * 2 + world.pickups.length * 9 + Math.min(150, world.particles.length) * 0.2 + (world.player.spread > 0 ? 15 : 0);
       if (density > chosenDensity) { chosenDensity = density; chosen = structuredCloneForScene(world); }
     }
     if (name === 'cover' && world.wave > 10 && chosen) return finishScene(chosen, name, frame);

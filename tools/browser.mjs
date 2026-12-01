@@ -76,9 +76,17 @@ async function smokeTest() {
   await page.screenshot({ path: '/tmp/opencode/ember-first-play.jpg', type: 'jpeg', quality: 85 });
   const played = await snapshot(page);
   console.log(JSON.stringify({ test: 'browser-controls', movedFrom: initial.player.x, movedTo: moved.player.x, shots: played.stats.shots, pauseAndMute: 'passed' }));
+  const bombsBefore = played.player.bombs;
+  await page.keyboard.press('KeyX');
+  await page.clock.runFor(50);
+  const bombed = await snapshot(page);
+  assert.equal(bombed.player.bombs, bombsBefore - 1);
+  assert(bombed.score > 0 && bombed.stats.bombsUsed === 1, 'a real nova input must earn points from actual enemies');
+  const earnedBest = bombed.best;
   await page.keyboard.press('KeyR');
   await page.clock.runFor(50);
   assert.equal((await snapshot(page)).score, 0);
+  assert((await snapshot(page)).best >= earnedBest, 'a restart must preserve the session best');
   let collision = null;
   let state = await snapshot(page);
   for (let turn = 0; turn < 90 && state.mode === 'play'; turn++) {
@@ -102,7 +110,8 @@ async function smokeTest() {
   assert.equal(restarted.wave, 1);
   assert.equal(restarted.score, 0);
   assert.equal(restarted.multiplier, 1);
-  console.log(JSON.stringify({ test: 'browser-damage-gameover-restart', collision, finalCause: state.cause, damageTaken: state.damageTaken, instantRestart: 'passed' }));
+  assert(restarted.best >= earnedBest);
+  console.log(JSON.stringify({ test: 'browser-damage-gameover-restart', collision, finalCause: state.cause, damageTaken: state.damageTaken, instantRestart: 'passed', preservedBest: restarted.best }));
   await page.goto(base);
   await page.waitForFunction(() => Boolean(window.emberArcade));
   await page.keyboard.press('KeyT');

@@ -77,3 +77,15 @@ The checklist tracks first blood; hit streaks of 5, 10, and 25; a wave cleared w
 ## Repository map
 
 `game/src/` separates configuration, seeded randomness, input, world rules, rendering, screenshot staging, synthesized audio, and boot logic. `shots.json` names four reproducible browser scenes. `main.ts` copies the static game and screenshots and calls the kit's unchanged dossier library. `LICENSE` is MIT.
+
+## Reproducible scenes and tests
+
+The four screenshots are the game's own 1280 × 720 canvas in Chromium. `?shot=cover`, `?shot=boss`, `?shot=gameover`, and `?shot=training` start a fresh seeded world, feed ordinary steering, fire, and bomb inputs through the real rules, and freeze a qualifying frame. Staging never grants health, changes a wave number, or fabricates enemies or scores. `shots.json` records each full query. The frozen scene exposes a read-only simulation report at `window.emberArcade.staged`.
+
+- `node --test tools/rules.test.mjs` verifies content counts, combat, pickup effects, splitting, risk scoring, training, a full twelve-wave victory, all ten trials, endless continuation, and deterministic staging.
+- `node tools/browser.mjs` runs keyboard and mouse play checks in real Chromium, including a visible meteor collision, lost hearts, game over, restart, pause, mute, and training entry.
+- `node tools/browser.mjs --capture` captures all four staged scenes as JPEGs, reducing browser JPEG quality if necessary to meet the 256 KiB cap. This development helper uses the preinstalled Playwright and explicit Chromium path documented in its source; the shipped game and `main.ts` need no package install.
+- `MAKEFUN_OUTPUT_DIR=/tmp/ember-output node main.ts` writes a handoff into a fresh empty directory. It checks the plain-file game tree and screenshot inventory before copying and reports a specific refusal on stderr if packaging cannot complete.
+- `node tools/verify.mjs` checks local references and source syntax, verifies every JPEG's dimensions and byte cap, confirms the vendor and license copies, runs `main.ts` into two fresh temporary directories, and compares every output file byte for byte, including `dossier.json`.
+
+The game stores no cookies or persistent scores. The packaging entrypoint makes no network calls. Publishing this repository does not submit an entry to make.fun.
