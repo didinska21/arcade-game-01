@@ -11,7 +11,7 @@ export function stageScreenshot(name, seed = 1741) {
   let chosenDensity = -1;
   const maximumTicks = name === 'training' ? 6000 : 100000;
   for (let frame = 0; frame < maximumTicks; frame++) {
-    const idle = name === 'gameover' && world.wave >= 3;
+    const idle = name === 'gameover' && world.wave >= 10;
     const commands = pilot(world, { dramatic: name === 'cover', idle });
     if (name === 'training' && world.wave === 3 && world.waveTime < 10) commands.fire = false;
     stepWorld(world, FIXED_STEP, commands);

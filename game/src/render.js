@@ -12,6 +12,22 @@ function text(ctx, value, x, y, size = 14, color = PALETTE.cream, align = 'left'
   ctx.fillText(String(value), x, y);
 }
 
+function fieldText(ctx, value, x, y, size, color, align = 'center', weight = 600, mono = false) {
+  const label = String(value);
+  ctx.font = `${weight} ${size}px ${mono ? MONO : FONT}`;
+  const width = ctx.measureText(label).width;
+  const left = FIELD.left + 4;
+  const right = FIELD.right - 4;
+  const minX = align === 'center' ? left + width / 2 : align === 'right' ? left + width : left;
+  const maxX = align === 'center' ? right - width / 2 : align === 'right' ? right : right - width;
+  const drawX = clamp(x, minX, maxX);
+  const drawY = clamp(y, FIELD.top + 10, FIELD.ground - 6);
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(label, drawX, drawY);
+}
+
 function line(ctx, x1, y1, x2, y2, color, width = 1) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
@@ -172,7 +188,7 @@ function drawEnemy(ctx, enemy, world) {
   ctx.shadowBlur = 0; ctx.restore();
   if (world.training) {
     circle(ctx, enemy.x, enemy.y, r, null, '#7bf5dc95', 1);
-    text(ctx, `${enemy.hp} HP`, enemy.x, enemy.y - r - 15, 10, '#c9d7df', 'center', 600, true);
+    fieldText(ctx, `${enemy.hp} HP`, enemy.x, enemy.y - r - 15, 10, '#c9d7df', 'center', 600, true);
   }
 }
 
@@ -251,7 +267,7 @@ function drawPlayer(ctx, world) {
     circle(ctx, p.x, p.y, p.radius, null, '#7bf5dc', 1);
     line(ctx, p.x - 18, p.y, p.x + 18, p.y, '#7bf5dc90');
     line(ctx, p.x, p.y - 18, p.x, p.y + 18, '#7bf5dc90');
-    text(ctx, 'YOUR HITBOX', p.x + 28, p.y + 30, 10, '#7bf5dc', 'left', 600, true);
+    fieldText(ctx, 'YOUR HITBOX', p.x + 28, p.y + 30, 10, '#7bf5dc', 'left', 600, true);
   }
 }
 
@@ -307,7 +323,7 @@ function drawEffects(ctx, world) {
   ctx.restore();
   for (const number of world.numbers) {
     ctx.globalAlpha = Math.min(1, number.life * 2.5);
-    text(ctx, number.text, number.x, number.y, number.large ? 15 : 12, number.color, 'center', 800, true);
+    fieldText(ctx, number.text, number.x, number.y, number.large ? 15 : 12, number.color, 'center', 800, true);
   }
   ctx.globalAlpha = 1;
   if (world.damageCue) {
@@ -343,7 +359,7 @@ function drawHud(ctx, world, muted) {
 
   panel(ctx, 285, 23, 123, 66, '#261735', '#70415b', 7);
   text(ctx, `×${world.multiplier}`, 302, 48, 31, '#ffc075', 'left', 900, true);
-  text(ctx, `${world.streak} HIT${world.streak === 1 ? '' : 'S'}`, 302, 72, 10, '#c6a0bb', 'left', 700, true);
+  text(ctx, `${world.stats.hits} HIT${world.stats.hits === 1 ? '' : 'S'}`, 302, 72, 10, '#c6a0bb', 'left', 700, true);
   panel(ctx, 369, 34, 5, 40, '#41253f', null, 2);
   panel(ctx, 369, 74 - (world.streak % 5) * 8, 5, Math.max(2, (world.streak % 5) * 8), '#ffac57', null, 2);
 
@@ -476,7 +492,7 @@ function drawGameOver(ctx, world) {
   text(ctx, 'FINAL SCORE', 522, 365, 11, '#b89bc5', 'center', 800, true);
   text(ctx, String(world.score).padStart(7, '0'), 522, 405, 48, '#fff1d9', 'center', 900, true);
   text(ctx, `SESSION BEST   ${String(world.best).padStart(7, '0')}`, 522, 449, 13, '#d4b1d8', 'center', 700, true);
-  text(ctx, `WAVE ${world.wave}  ·  ${world.kills} KILLS  ·  BEST STREAK ${world.maxStreak}`, 522, 479, 11, '#ab8cb9', 'center', 600, true);
+  text(ctx, `WAVE ${world.wave}  ·  ${world.kills} KILLS  ·  ${world.stats.hits} HITS  ·  BEST STREAK ${world.maxStreak}`, 522, 479, 11, '#ab8cb9', 'center', 600, true);
   button(ctx, 'REIGNITE', 'R / CLICK — INSTANT RESTART', 362, 502, 320);
   const reason = world.damageCue?.label ?? 'THE HORIZON WAS BREACHED';
   text(ctx, `LAST HIT: ${reason}`, 522, 599, 11, '#ffb9a1', 'center', 700, true);
